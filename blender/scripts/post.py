@@ -50,6 +50,7 @@ def frame(i):
         k = i - f_of(s0)
         if 0 <= k < n and n > 1:                                               # ขาวดำคอนทราสต์จัดแบบ sakuga
             Y = (im @ np.array([.3, .5, .2])); m = np.clip((cv2.GaussianBlur(Y.astype(np.float32), (0, 0), 1.2) - .50) / .06, 0, 1)[..., None]; m = 1 - m if k % 2 == 0 else m
+            u8 = np.clip(cv2.GaussianBlur(im.astype(np.float32), (0, 0), 1.4) * 255, 0, 255).astype(np.uint8); ed = np.max([cv2.Canny(u8[..., c], 45, 110) for c in range(3)], 0); ed = cv2.GaussianBlur(cv2.dilate(ed, np.ones((3, 3), np.uint8)), (0, 0), .8)[..., None] / 255.; m = m * (1 - ed) + (1 - m) * ed   # ลายเส้นตัวละครกลับสี ให้ยังอ่านท่าออก
             tint = np.array([.10, .02, .16]) if k % 2 == 0 else np.array([.02, .03, .10]); im = m * np.array([1., .98, .94]) + (1 - m) * tint; r = speedlines(i, None, 'radial', (.5, .46)); im = np.abs(im - r * .9) if k % 2 else np.clip(im + r * .5, 0, 1)
         elif k == 0: im = np.clip(im * 1.15 + .10, 0, 1)
         dt = k / 24
@@ -116,7 +117,7 @@ if __name__ == '__main__':
     if out == 'still': [cv2.imwrite(f'{W}still_{i}.png', np.frombuffer(any_frame(int(i)), np.uint8).reshape(OH, OW, 3)[..., ::-1]) for i in sys.argv[2:]]; sys.exit()
     audio(W + 'mix.wav')
     if out == 'audio': sys.exit()
-    p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', '24', '-i', '-', '-i', W + 'mix.wav', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)
+    p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', '24', '-i', '-', '-i', W + 'mix.wav', '-c:v', 'libx264', '-preset', 'medium', '-crf', '22', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)
     with ProcessPoolExecutor(4) as ex:
         for b in ex.map(any_frame, range(NF + END_F), chunksize=4): p.stdin.write(b)
     p.stdin.close(); p.wait(); print('done', out)
