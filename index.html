@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<script>if (navigator.standalone || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches) location.replace('play.html');</script>
+<script>if (/Android/.test(navigator.userAgent) || navigator.standalone || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches) location.replace('play.html');</script>
 <style>
 @font-face{font-family:K;font-weight:400;src:url(kanit-400.woff2) format('woff2');font-display:swap}
 @font-face{font-family:K;font-weight:600;src:url(kanit-600.woff2) format('woff2');font-display:swap}
@@ -48,6 +48,7 @@ footer{margin-top:36px;font-size:13px;color:#51688a;overflow-wrap:anywhere}
 <header><img src="logo.webp" alt="Akarapanya The Awakening" width="1360" height="222"></header>
 <main>
 <div id="warn" hidden><b>เปิดหน้านี้ใน Safari ก่อน</b><br>ตอนนี้เปิดอยู่ในแอปอื่น ซึ่งเพิ่มเกมลงหน้าจอโฮมไม่ได้ แตะเมนูของแอปแล้วเลือกเปิดในเบราว์เซอร์</div>
+<div>
 <h1>ติดตั้งบน iPhone และ iPad</h1>
 <div>ทำครั้งเดียว แล้วเปิดเล่นเต็มจอจากไอคอนได้เหมือนแอป</div>
 <ol>
@@ -55,13 +56,14 @@ footer{margin-top:36px;font-size:13px;color:#51688a;overflow-wrap:anywhere}
 <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><div><b>เลือก “เพิ่มไปยังหน้าจอโฮม”</b><small>Add to Home Screen ถ้าไม่เห็นให้เลื่อนลงไปอีก</small></div></li>
 <li><img src="icon-180.png" alt=""><div><b>แตะ “เพิ่ม” แล้วเปิดจากไอคอนนี้</b><small>ถ้ามีสวิตช์ “เปิดเป็นเว็บแอป” ให้เปิดไว้</small></div></li>
 </ol>
-<a class="go" href="play.html"><span>เล่นในเบราว์เซอร์เลย</span></a>
+</div>
+<a class="go" href="play.html"><span>เล่นในเบราว์เซอร์</span></a>
 <p class="sub">เซฟในเบราว์เซอร์กับเซฟในไอคอนแยกกัน เลือกเล่นทางใดทางหนึ่ง</p>
 <h2>ก่อนเริ่ม</h2>
 <ul>
 <li>ใช้ iOS หรือ iPadOS 16.4 ขึ้นไป</li>
 <li>ครั้งแรกโหลดประมาณ 105 MB ควรต่อ Wi-Fi หลังโหลดครบแล้วเปิดเล่นโดยไม่ใช้เน็ตได้</li>
-<li>เกมเป็นแนวนอนเสมอ ตะแคงเครื่องเล่นได้เลย ไม่ต้องปิดล็อกการหมุนจอ</li>
+<li>กด “เริ่มเกม” แล้วเกมจะเป็นแนวนอนให้เอง ไม่ต้องปิดล็อกการหมุนจอ</li>
 <li>ถ้าไม่มีเสียง ให้ปิดโหมดเงียบของเครื่อง</li>
 <li>ลบไอคอนออก เซฟจะหายไปด้วย</li>
 </ul>

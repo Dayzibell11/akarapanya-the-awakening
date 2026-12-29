@@ -21,6 +21,14 @@ html.side{--u:min(var(--long) / 1050,var(--short) / 590)}
 html.side #name{left:calc(38*var(--u) + env(safe-area-inset-top,0px))}
 html.side #bar{width:min(440px,calc(var(--long)*.42))}
 #turn{display:none!important}
+@font-face{font-family:K;font-weight:600;src:url(kanit-600.woff2) format('woff2')}
+#start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:min(22px,4vh);padding:20px 24px calc(min(9vh,72px) + env(safe-area-inset-bottom,0px));background:linear-gradient(#16263f00 35%,#16263fe6),url(cover.webp) 32% center/cover #16263f;color:#fff;font-family:K,Thonburi,sans-serif;text-align:center}
+#start img{width:min(88vw,460px);height:auto}
+#start button{font:inherit;font-size:24px;color:#2b3f5f;background:#ffe34d;border:0;border-bottom:5px solid #e0b400;border-radius:8px;transform:skewX(-7deg);width:min(78vw,320px);min-height:62px;touch-action:manipulation}
+#start button:active{border-bottom-width:2px}
+#start button span{display:block;transform:skewX(7deg)}
+#start p{margin:0;font-size:15px;line-height:1.55;max-width:26em}
+#start a{color:#ffe34d}
 #again{display:none;font:inherit;color:#2b3f5f;background:#ffe34d;border:0;border-radius:6px;padding:4px 20px;min-height:34px;white-space:nowrap}
 #load.bad #again{display:block}
 </style>
@@ -29,9 +37,26 @@ html.side #bar{width:min(440px,calc(var(--long)*.42))}
 // จอ iPhone คมเกินกว่าที่ GPU วาดไหวทั้งฉาก จำกัดไว้ 2 เท่า
 { const real = window.devicePixelRatio || 1; if (real > 2) Object.defineProperty(window, 'devicePixelRatio', { get: () => 2, configurable: true }); }
 // index.js ถามค่านี้ตอนกำหนดขนาดจอและตำแหน่งนิ้ว
-window.akpSide = () => innerHeight > innerWidth && matchMedia('(pointer:coarse)').matches;
+let playing = false;
+window.akpSide = () => playing && innerHeight > innerWidth && matchMedia('(pointer:coarse)').matches;
 { const h = document.documentElement, fit = () => { h.classList.toggle('side', akpSide()); h.style.setProperty('--long', innerHeight + 'px'); h.style.setProperty('--short', innerWidth + 'px'); };
-  fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); addEventListener('pageshow', fit); }
+  fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); addEventListener('pageshow', fit);
+  // กดเริ่ม: เต็มจอ + ล็อกแนวนอนจริงในเครื่องที่ทำได้ (Android) เครื่องที่ล็อกไม่ได้ใช้การหมุนหน้าแทน
+  const full = h.requestFullscreen || h.webkitRequestFullscreen, isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const app = navigator.standalone || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+  const wide = async () => {
+    try { if (full && !isFull() && !navigator.standalone) await full.call(h, { navigationUI: 'hide' }); } catch (e) { console.warn(e); }
+    try { await screen.orientation.lock('landscape'); } catch (e) {}
+    fit();
+  };
+  window.akpStart = new Promise(ok => addEventListener('DOMContentLoaded', () => {
+    const s = document.getElementById('start');
+    if (full || app) document.getElementById('hint').remove();
+    s.querySelector('button').onclick = async () => { playing = true; fit(); await wide(); s.remove(); ok(); };
+  }));
+  // หลุดจากเต็มจอ (เช่นกดย้อนกลับ) แตะจอครั้งถัดไปก็กลับเข้าเต็มจอ
+  addEventListener('touchend', () => { if (playing && full && !isFull() && !document.getElementById('start')) wide(); }, true);
+  for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, fit); }
 // รอยบากเทียบกับความสูงจอแนวนอน (ตอนถือแนวตั้งรอยบากอยู่ด้านบน จึงคิดรวมด้วย)
 // ใช้ค่ามากสุดที่เคยเจอ ปุ่มจึงไม่ขยับทับกันตอนพลิกเครื่องกลางเกม
 let notch = 0;
@@ -96,6 +121,7 @@ canvas{display:block;outline:none}
 </head>
 <body>
 <div id="probe"></div>
+<div id="start"><img src="logo.webp" alt="Akarapanya The Awakening"><button><span>เริ่มเกม</span></button><p>ครั้งแรกโหลดประมาณ 105 MB ควรต่อ Wi-Fi</p><p id="hint">ถ้าอยากเล่นเต็มจอบน iPhone ให้<a href="index.html">เพิ่มลงหน้าจอโฮม</a>ก่อน</p></div>
 <canvas id="canvas" tabindex="0"></canvas>
 <div id="load"><img id="name" src="logo.webp" alt="Akarapanya The Awakening"><div id="band"><div id="bar"><i></i></div><div id="msg">กำลังโหลด…</div><button id="again" onclick="location.reload()">ลองใหม่</button></div></div>
 <div id="turn"><div>หมุนเครื่องเป็นแนวนอนเพื่อเล่น</div><button id="stay"><span>เล่นแนวตั้งต่อ</span></button></div>
@@ -141,8 +167,9 @@ document.getElementById('stay').onclick = () => document.getElementById('turn').
 {
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) fail('เบราว์เซอร์นี้ไม่รองรับ ' + missing.join(', '));
-  else new Engine({ args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: false, focusCanvas: true, gdextensionLibs: [], fileSizes: {"index.wasm": 38057390, "index.pck": 71575224} })
+  else { const go = () => new Engine({ args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: false, focusCanvas: true, gdextensionLibs: [], fileSizes: {"index.wasm": 38057390, "index.pck": 71575224} })
     .startGame({}).then(() => { load.style.opacity = 0; setTimeout(() => load.remove(), 550); }, fail);
+    window.akpStart ? window.akpStart.then(go) : go(); }   // หน้าเว็บมือถือรอให้กดเริ่มก่อน
 }
 </script>
 </body>
